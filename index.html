@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Access Governance System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">DB</div>
+            <h1>Access Governance</h1>
+            <p>Secure Database Access Management</p>
+
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter username">
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password">
+
+            <label>Select Role</label>
+            <select id="loginRole">
+                <option value="admin">Administrator</option>
+                <option value="employee">Employee</option>
+            </select>
+
+            <button onclick="login()">Login</button>
+            <p class="demo-note">
+                Demo: Enter any username and password.
+            </p>
+            <p id="loginError" class="error"></p>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div id="app" class="app hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">DB</span>
+                <span>Access Governance</span>
+            </div>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <button class="nav-btn active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-btn" data-page="users">
+                <span>♙</span> Users & Roles
+            </button>
+
+            <button class="nav-btn" data-page="databases">
+                <span>▤</span> Database Inventory
+            </button>
+
+            <button class="nav-btn" data-page="permissions">
+                <span>🔐</span> Access Permissions
+            </button>
+
+            <button class="nav-btn" data-page="requests">
+                <span>✉</span> Access Requests
+            </button>
+
+            <button class="nav-btn" data-page="temporary">
+                <span>◷</span> Temporary Access
+            </button>
+
+            <button class="nav-btn" data-page="risks">
+                <span>⚠</span> Risk Monitoring
+            </button>
+
+            <button class="nav-btn" data-page="emergency">
+                <span>🚨</span> Emergency Access
+            </button>
+
+            <button class="nav-btn" data-page="audit">
+                <span>▣</span> Audit Logs
+            </button>
+
+            <div class="sidebar-bottom">
+                <p id="sidebarUser">Administrator</p>
+                <button onclick="logout()" class="logout-btn">
+                    ↪ Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p>Database Access Governance System</p>
+                </div>
+
+                <div class="profile">
+                    <span class="profile-circle">A</span>
+                    <div>
+                        <strong id="profileName">Admin</strong>
+                        <small id="profileRole">Administrator</small>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="page active-page">
+
+                <div class="welcome">
+                    <h2>Welcome to Access Governance!</h2>
+                    <p>Monitor and manage your database access from one place.</p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Users</p>
+                        <h2 id="totalUsers">0</h2>
+                        <span>Registered users</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Databases</p>
+                        <h2 id="totalDatabases">0</h2>
+                        <span>Connected demo databases</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Active Permissions</p>
+                        <h2 id="totalPermissions">0</h2>
+                        <span>Current demo permissions</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Pending Requests</p>
+                        <h2 id="totalRequests">0</h2>
+                        <span>Awaiting approval</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>High Risk Accounts</p>
+                        <h2 id="totalRisks">0</h2>
+                        <span>Require investigation</span>
+                    </div>
+
+                </div>
+
+                <div class="content-card">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivity"></div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Project Overview</h3>
+                    <p>
+                        This system helps organisations control database
+                        permissions, review access requests, manage
+                        temporary access and maintain audit records.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- USERS -->
+            <section id="users" class="page">
+                <div class="section-heading">
+                    <div>
+                        <h2>Users & Roles</h2>
+                        <p>Manage registered users and their roles.</p>
+                    </div>
+                </div>
+
+                <input type="text" id="userSearch"
+                    placeholder="Search users..."
+                    oninput="renderUsers()">
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- DATABASE INVENTORY -->
+            <section id="databases" class="page">
+                <h2>Database Inventory</h2>
+                <p>View the organisation's registered databases.</p>
+
+                <div id="databaseList" class="database-grid"></div>
+            </section>
+
+            <!-- PERMISSIONS -->
+            <section id="permissions" class="page">
+                <h2>Access Permissions</h2>
+                <p>View the permissions assigned to users.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Database</th>
+                                <th>Permissions</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="permissionsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ACCESS REQUESTS -->
+            <section id="requests" class="page">
+                <h2>Access Requests</h2>
+                <p>Submit and review database access requests.</p>
+
+                <div class="content-card">
+                    <h3>New Access Request</h3>
+
+                    <form id="requestForm">
+                        <label>Database</label>
+                        <select id="requestDatabase" required>
+                            <option value="">Select Database</option>
+                            <option>StudentDB</option>
+                            <option>EmployeeDB</option>
+                            <option>FinanceDB</option>
+                            <option>ResearchDB</option>
+                        </select>
+
+                        <label>Permission Required</label>
+                        <select id="requestPermission" required>
+                            <option value="">Select Permission</option>
+                            <option>Read</option>
+                            <option>Write</option>
+                            <option>Read and Write</option>
+                            <option>Admin</option>
+                        </select>
+
+                        <label>Reason</label>
+                        <textarea id="requestReason"
+                            placeholder="Explain why you need access..."
+                            required></textarea>
+
+                        <label>Duration</label>
+                        <select id="requestDuration">
+                            <option value="2">2 Hours</option>
+                            <option value="24">1 Day</option>
+                            <option value="168">7 Days</option>
+                            <option value="720">30 Days</option>
+                        </select>
+
+                        <button type="submit">Submit Request</button>
+                    </form>
+                </div>
+
+                <div class="content-card">
+                    <h3>All Requests</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Database</th>
+                                    <th>Permission</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TEMPORARY ACCESS -->
+            <section id="temporary" class="page">
+                <h2>Temporary Access</h2>
+                <p>Monitor time-limited database permissions.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Database</th>
+                                <th>Permission</th>
+                                <th>Expiry Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="temporaryTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- RISK MONITORING -->
+            <section id="risks" class="page">
+                <h2>Risk Monitoring</h2>
+                <p>Identify potentially unsafe access conditions.</p>
+
+                <div id="riskList" class="risk-grid"></div>
+            </section>
+
+            <!-- EMERGENCY ACCESS -->
+            <section id="emergency" class="page">
+                <h2>Emergency Access</h2>
+                <p>Record urgent access requests for critical incidents.</p>
+
+                <div class="content-card">
+                    <h3>Emergency Access Request</h3>
+
+                    <form id="emergencyForm">
+                        <label>Database</label>
+                        <select id="emergencyDatabase" required>
+                            <option value="">Select Database</option>
+                            <option>StudentDB</option>
+                            <option>EmployeeDB</option>
+                            <option>FinanceDB</option>
+                            <option>ResearchDB</option>
+                        </select>
+
+                        <label>Emergency Reason</label>
+                        <textarea id="emergencyReason"
+                            placeholder="Describe the emergency..."
+                            required></textarea>
+
+                        <label>Duration</label>
+                        <select id="emergencyDuration">
+                            <option value="1">1 Hour</option>
+                            <option value="2">2 Hours</option>
+                            <option value="4">4 Hours</option>
+                        </select>
+
+                        <button type="submit" class="danger-btn">
+                            Record Emergency Access
+                        </button>
+                    </form>
+                </div>
+
+                <div class="content-card">
+                    <h3>Emergency Records</h3>
+                    <div id="emergencyList"></div>
+                </div>
+            </section>
+
+            <!-- AUDIT LOGS -->
+            <section id="audit" class="page">
+                <h2>Audit Logs</h2>
+                <p>Track and review important system activities.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>Performed By</th>
+                                <th>Details</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
